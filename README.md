@@ -27,7 +27,7 @@ MACE-OFF performs best overall, while the Quayle descriptors are the most robust
 - `07_OUTPUTS/`: model outputs and evaluation results (not tracked on git)
 
 ## Paper Abstract & Link
-**DOI**: 10.5281/zenodo.22939500
+**Pre-Print**: https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012261/v1
 
 
 **Abstract**:
