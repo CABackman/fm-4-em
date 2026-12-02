@@ -50,6 +50,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from modules.linreg import fit_linear_model_with_fixed_split
+from modules.provenance import write_provenance
 from modules.mlp_tuning import tune_mlp_with_fixed_split
 from modules.random_forest import fit_random_forest_with_fixed_split
 
@@ -412,6 +413,7 @@ if __name__ == "__main__":
         / f"split={args.split}_modelseed={args.seed}"
     )
     outdir.mkdir(parents=True, exist_ok=True)
+    write_provenance(outdir, extra={"args": vars(args)})
 
     MODELS = {
         "rf": run_rf,

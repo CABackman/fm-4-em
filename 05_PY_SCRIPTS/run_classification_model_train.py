@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -49,6 +50,9 @@ from sklearn.svm import LinearSVC
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+
+from modules.provenance import write_provenance  # noqa: E402
 
 
 MODEL_NAMES = ("svc", "logreg", "rf", "lightgbm", "bayes", "xgboost")
@@ -637,6 +641,7 @@ def main() -> None:
         / run_name
     )
     outdir.mkdir(parents=True, exist_ok=True)
+    write_provenance(outdir, extra={"args": vars(args)})
 
     artifact = {
         "save_type": "sklearn",

@@ -18,6 +18,22 @@ Models are tested on five 80/20 random train/test splits and five structure-base
 
 MACE-OFF performs best overall, while the Quayle descriptors are the most robust under structure-based splits. All representations perform worse on the harder cluster splits, and numerical impact-sensitivity prediction remains limited by noisy data.
 
+## Environment
+
+Everything runs on CPU in a single conda env, `fm4em-cpu`, with the ML stack pinned to the versions used for the paper results.
+
+```bash
+# exact rebuild from the lockfiles
+conda create -n fm4em-cpu --file env/conda-linux-64.lock
+conda run -n fm4em-cpu pip install --no-deps -r env/pip-lock.txt
+
+# check it: computes every representation for a few molecules and compares
+# against the stored embeddings in 02_EMBEDDINGS/CD
+conda run -n fm4em-cpu python env/verify_env.py
+```
+
+`environment.yml` holds the loose spec the lockfiles were solved from. Each training run writes `provenance.json` (git commit, dirty flag, package versions, command line) next to its outputs via `modules/provenance.py`.
+
 ## Repository contents
 
 - `01_DATASETS/`: curated datasets and saved split indices
