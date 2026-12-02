@@ -1,0 +1,4 @@
+# Rows removed by hand, matched on dataset + source + molecule (any SMILES form).
+# dataset: CD, HOF, IS, or * for all. Every row needs a reason.
+dataset,source,smiles,reason
+IS,QUAYLE,O=[N+](N1CN([N+]([O-])=O)CN([N+]([O-])=O)CN([N+]([O-])=O)C1)[O-],"beta-HMX: source gives a range; 7.85 J was set by hand from one reference (32 cm). Value comes from MARRS/Mathieu measurements instead."
