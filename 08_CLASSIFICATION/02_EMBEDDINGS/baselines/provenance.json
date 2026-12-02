@@ -1,0 +1,84 @@
+{
+  "timestamp_utc": "2026-12-02T12:36:51+00:00",
+  "git": {
+    "commit": "cf79430d6e8d7cf684912b35379bd998d14714e7",
+    "branch": "training-vm",
+    "dirty": true
+  },
+  "python": "3.11.18",
+  "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+  "hostname": "ab-fm4em",
+  "conda_env": "base",
+  "conda_prefix": "/home/ubuntu/miniforge3",
+  "argv": [
+    "05_PY_SCRIPTS/compute_baseline_representations.py",
+    "--datasets",
+    "IS",
+    "IS_classification"
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.1",
+    "lightgbm": "4.6.0",
+    "hyperopt": "0.2.7",
+    "rdkit": "2025.3.6",
+    "torch": "2.9.0+cpu",
+    "torch-geometric": "2.7.0",
+    "chemprop": "2.2.1",
+    "lightning": "2.6.6",
+    "mace-torch": "0.3.15",
+    "e3nn": "0.4.4",
+    "ase": "3.28.0",
+    "statsmodels": "0.14.6"
+  },
+  "torch_cuda_available": false,
+  "torch_num_threads": 16,
+  "extra": {
+    "dataset_csv": "08_CLASSIFICATION/01_DATASETS/combined_IS_dataset.csv",
+    "n_molecules": 919,
+    "rdkit_descriptors": {
+      "n_columns": 189,
+      "removed_columns": [
+        "SMR_VSA8",
+        "SlogP_VSA9",
+        "EState_VSA11",
+        "fr_C_S",
+        "fr_HOCCN",
+        "fr_SH",
+        "fr_barbitur",
+        "fr_benzodiazepine",
+        "fr_dihydropyridine",
+        "fr_epoxide",
+        "fr_furan",
+        "fr_isocyan",
+        "fr_isothiocyan",
+        "fr_lactam",
+        "fr_morpholine",
+        "fr_nitroso",
+        "fr_oxazole",
+        "fr_phos_acid",
+        "fr_phos_ester",
+        "fr_prisulfonamd",
+        "fr_quatN",
+        "fr_sulfide",
+        "fr_sulfonamd",
+        "fr_sulfone",
+        "fr_term_acetylene",
+        "fr_thiazole",
+        "fr_thiocyan",
+        "fr_thiophene"
+      ]
+    },
+    "maceoff_large_randinit": {
+      "shape": [
+        919,
+        448
+      ],
+      "weight_seed": 0,
+      "method": "per-tensor N(mean, sd) resampling"
+    }
+  }
+}
