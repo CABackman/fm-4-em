@@ -145,6 +145,12 @@ def main() -> None:
             np.save(emb_dir / FILE_NAMES[name], arr)
         write_provenance(emb_dir, extra={"dataset_csv": csv_rel, "n_molecules": int(len(keep)),
                                          "dropped": {rep: len(f) for rep, f in fails.items()}})
+        md = args.root / "01_DATASETS/cleaning/cleaning_counts.md"
+        if md.exists():
+            with md.open("a") as fh:
+                fh.write(f"\n{ds}: {len(bad)} molecule(s) removed because a representation "
+                         f"failed ({ {rep: len(f) for rep, f in fails.items() if f} }); "
+                         f"final set used for every representation: {len(keep)} molecules.\n")
         print(f"{ds}: {len(keep)} molecules kept, {len(bad)} dropped "
               f"({ {rep: len(f) for rep, f in fails.items() if f} })")
 

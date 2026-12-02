@@ -1,0 +1,16 @@
+dataset,step,unit,total,n_APPLETON,n_MARRS,n_QUAYLE,n_MATHIEU,n_MARRS;QUAYLE,n_MATHIEU;QUAYLE,n_MARRS;MATHIEU;QUAYLE,n_MARRS;MATHIEU
+CD,raw,rows,1154,1154.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+CD,after_standardise,rows,1123,1123.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+CD,after_manual_exclusions,rows,1123,1123.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+CD,final,molecules,457,457.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+HOF,raw,rows,236,236.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+HOF,after_standardise,rows,205,205.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+HOF,after_manual_exclusions,rows,205,205.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+HOF,final,molecules,205,205.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+IS,raw,rows,2321,0.0,1533.0,482.0,306.0,0.0,0.0,0.0,0.0
+IS,after_standardise,rows,2319,0.0,1531.0,482.0,306.0,0.0,0.0,0.0,0.0
+IS,after_manual_exclusions,rows,2318,0.0,1531.0,481.0,306.0,0.0,0.0,0.0,0.0
+IS,uncensored_measurements,rows,2052,0.0,1327.0,419.0,306.0,0.0,0.0,0.0,0.0
+IS,final_regression,molecules,820,0.0,215.0,221.0,147.0,78.0,60.0,57.0,42.0
+IS,censored_only_kept_for_classification,molecules,100,0.0,48.0,52.0,0.0,0.0,0.0,0.0,0.0
+IS,final_classification,molecules,920,0.0,263.0,273.0,147.0,78.0,60.0,57.0,42.0

@@ -1,0 +1,594 @@
+{
+  "dataset_csv": "IS.csv",
+  "n_molecules": 819,
+  "mol_id_hash": "9447611b09428d55",
+  "test_size": 0.2,
+  "n_folds": 5,
+  "clustering": {
+    "method": "ECFP4(2048) -> TruncatedSVD(200) -> L2 normalise -> MiniBatchKMeans(n_init=50)",
+    "seed": 0,
+    "k": 10,
+    "k_selection": "fixed (silhouette flat over k=2-20, no stable peak)",
+    "silhouette_argmax_seed0": 19,
+    "silhouette_sweep": [
+      {
+        "k": 2,
+        "silhouette": 0.09210841423571392
+      },
+      {
+        "k": 3,
+        "silhouette": 0.0944774574948566
+      },
+      {
+        "k": 4,
+        "silhouette": 0.09860518391320461
+      },
+      {
+        "k": 5,
+        "silhouette": 0.09932002516212542
+      },
+      {
+        "k": 6,
+        "silhouette": 0.10095191335488425
+      },
+      {
+        "k": 7,
+        "silhouette": 0.08703849001609103
+      },
+      {
+        "k": 8,
+        "silhouette": 0.08524478195187217
+      },
+      {
+        "k": 9,
+        "silhouette": 0.09526799582962595
+      },
+      {
+        "k": 10,
+        "silhouette": 0.0936619037662226
+      },
+      {
+        "k": 11,
+        "silhouette": 0.09530909958993217
+      },
+      {
+        "k": 12,
+        "silhouette": 0.0864606975817853
+      },
+      {
+        "k": 13,
+        "silhouette": 0.09959962735311575
+      },
+      {
+        "k": 14,
+        "silhouette": 0.07552696591713569
+      },
+      {
+        "k": 15,
+        "silhouette": 0.0857717306542389
+      },
+      {
+        "k": 16,
+        "silhouette": 0.09473597162966069
+      },
+      {
+        "k": 17,
+        "silhouette": 0.10120828031787943
+      },
+      {
+        "k": 18,
+        "silhouette": 0.10155956903822166
+      },
+      {
+        "k": 19,
+        "silhouette": 0.10298832576698014
+      },
+      {
+        "k": 20,
+        "silhouette": 0.08875434240488453
+      }
+    ],
+    "cluster_sizes": [
+      100,
+      77,
+      122,
+      127,
+      48,
+      39,
+      135,
+      51,
+      68,
+      52
+    ]
+  },
+  "splits": [
+    {
+      "name": "random_seed0",
+      "type": "random",
+      "seed": 0,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed1",
+      "type": "random",
+      "seed": 1,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed2",
+      "type": "random",
+      "seed": 2,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed3",
+      "type": "random",
+      "seed": 3,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed4",
+      "type": "random",
+      "seed": 4,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed5",
+      "type": "random",
+      "seed": 5,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed6",
+      "type": "random",
+      "seed": 6,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed7",
+      "type": "random",
+      "seed": 7,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed8",
+      "type": "random",
+      "seed": 8,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed9",
+      "type": "random",
+      "seed": 9,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed10",
+      "type": "random",
+      "seed": 10,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed11",
+      "type": "random",
+      "seed": 11,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed12",
+      "type": "random",
+      "seed": 12,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed13",
+      "type": "random",
+      "seed": 13,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed14",
+      "type": "random",
+      "seed": 14,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed15",
+      "type": "random",
+      "seed": 15,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed16",
+      "type": "random",
+      "seed": 16,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed17",
+      "type": "random",
+      "seed": 17,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed18",
+      "type": "random",
+      "seed": 18,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed19",
+      "type": "random",
+      "seed": 19,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed20",
+      "type": "random",
+      "seed": 20,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed21",
+      "type": "random",
+      "seed": 21,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed22",
+      "type": "random",
+      "seed": 22,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed23",
+      "type": "random",
+      "seed": 23,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "random_seed24",
+      "type": "random",
+      "seed": 24,
+      "n_test": 164,
+      "n_train": 655
+    },
+    {
+      "name": "cluster_seed0",
+      "type": "cluster",
+      "seed": 0,
+      "held_out_clusters": [
+        4,
+        6
+      ],
+      "n_test": 183,
+      "n_train": 636
+    },
+    {
+      "name": "cluster_seed1",
+      "type": "cluster",
+      "seed": 1,
+      "held_out_clusters": [
+        8,
+        4,
+        7
+      ],
+      "n_test": 167,
+      "n_train": 652
+    },
+    {
+      "name": "cluster_seed2",
+      "type": "cluster",
+      "seed": 2,
+      "held_out_clusters": [
+        2
+      ],
+      "n_test": 122,
+      "n_train": 697
+    },
+    {
+      "name": "cluster_seed3",
+      "type": "cluster",
+      "seed": 3,
+      "held_out_clusters": [
+        9,
+        6
+      ],
+      "n_test": 187,
+      "n_train": 632
+    },
+    {
+      "name": "cluster_seed4",
+      "type": "cluster",
+      "seed": 4,
+      "held_out_clusters": [
+        1,
+        0
+      ],
+      "n_test": 177,
+      "n_train": 642
+    },
+    {
+      "name": "cluster_seed5",
+      "type": "cluster",
+      "seed": 5,
+      "held_out_clusters": [
+        7,
+        6
+      ],
+      "n_test": 186,
+      "n_train": 633
+    },
+    {
+      "name": "cluster_seed7",
+      "type": "cluster",
+      "seed": 7,
+      "held_out_clusters": [
+        8,
+        0
+      ],
+      "n_test": 168,
+      "n_train": 651
+    },
+    {
+      "name": "cluster_seed8",
+      "type": "cluster",
+      "seed": 8,
+      "held_out_clusters": [
+        0,
+        7
+      ],
+      "n_test": 151,
+      "n_train": 668
+    },
+    {
+      "name": "cluster_seed9",
+      "type": "cluster",
+      "seed": 9,
+      "held_out_clusters": [
+        7,
+        2
+      ],
+      "n_test": 173,
+      "n_train": 646
+    },
+    {
+      "name": "cluster_seed10",
+      "type": "cluster",
+      "seed": 10,
+      "held_out_clusters": [
+        1,
+        3
+      ],
+      "n_test": 204,
+      "n_train": 615
+    },
+    {
+      "name": "cluster_seed11",
+      "type": "cluster",
+      "seed": 11,
+      "held_out_clusters": [
+        8,
+        5
+      ],
+      "n_test": 107,
+      "n_train": 712
+    },
+    {
+      "name": "cluster_seed12",
+      "type": "cluster",
+      "seed": 12,
+      "held_out_clusters": [
+        7,
+        1,
+        5
+      ],
+      "n_test": 167,
+      "n_train": 652
+    },
+    {
+      "name": "cluster_seed13",
+      "type": "cluster",
+      "seed": 13,
+      "held_out_clusters": [
+        6
+      ],
+      "n_test": 135,
+      "n_train": 684
+    },
+    {
+      "name": "cluster_seed14",
+      "type": "cluster",
+      "seed": 14,
+      "held_out_clusters": [
+        7,
+        4,
+        9
+      ],
+      "n_test": 151,
+      "n_train": 668
+    },
+    {
+      "name": "cluster_seed15",
+      "type": "cluster",
+      "seed": 15,
+      "held_out_clusters": [
+        5,
+        3
+      ],
+      "n_test": 166,
+      "n_train": 653
+    },
+    {
+      "name": "cluster_seed17",
+      "type": "cluster",
+      "seed": 17,
+      "held_out_clusters": [
+        4,
+        0
+      ],
+      "n_test": 148,
+      "n_train": 671
+    },
+    {
+      "name": "cluster_seed18",
+      "type": "cluster",
+      "seed": 18,
+      "held_out_clusters": [
+        2,
+        8
+      ],
+      "n_test": 190,
+      "n_train": 629
+    },
+    {
+      "name": "cluster_seed19",
+      "type": "cluster",
+      "seed": 19,
+      "held_out_clusters": [
+        5,
+        7,
+        0
+      ],
+      "n_test": 190,
+      "n_train": 629
+    },
+    {
+      "name": "cluster_seed22",
+      "type": "cluster",
+      "seed": 22,
+      "held_out_clusters": [
+        5,
+        1
+      ],
+      "n_test": 116,
+      "n_train": 703
+    },
+    {
+      "name": "cluster_seed23",
+      "type": "cluster",
+      "seed": 23,
+      "held_out_clusters": [
+        3
+      ],
+      "n_test": 127,
+      "n_train": 692
+    },
+    {
+      "name": "cluster_seed26",
+      "type": "cluster",
+      "seed": 26,
+      "held_out_clusters": [
+        2,
+        9
+      ],
+      "n_test": 174,
+      "n_train": 645
+    },
+    {
+      "name": "cluster_seed28",
+      "type": "cluster",
+      "seed": 28,
+      "held_out_clusters": [
+        9,
+        5,
+        3
+      ],
+      "n_test": 218,
+      "n_train": 601
+    },
+    {
+      "name": "cluster_seed29",
+      "type": "cluster",
+      "seed": 29,
+      "held_out_clusters": [
+        3,
+        8
+      ],
+      "n_test": 195,
+      "n_train": 624
+    },
+    {
+      "name": "cluster_seed33",
+      "type": "cluster",
+      "seed": 33,
+      "held_out_clusters": [
+        0
+      ],
+      "n_test": 100,
+      "n_train": 719
+    },
+    {
+      "name": "cluster_seed34",
+      "type": "cluster",
+      "seed": 34,
+      "held_out_clusters": [
+        5,
+        9,
+        8
+      ],
+      "n_test": 159,
+      "n_train": 660
+    }
+  ],
+  "provenance": {
+    "timestamp_utc": "2026-12-02T11:15:46+00:00",
+    "git": {
+      "commit": "e5956fdf83a58dcd67b0107a563a8e01f178b4a3",
+      "branch": "data-preprocessing",
+      "dirty": true
+    },
+    "python": "3.11.18",
+    "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+    "hostname": "ab-fm4em",
+    "conda_env": "base",
+    "conda_prefix": "/home/ubuntu/miniforge3",
+    "argv": [
+      "05_PY_SCRIPTS/make_splits.py"
+    ],
+    "packages": {
+      "numpy": "2.2.6",
+      "pandas": "2.3.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.7.2",
+      "xgboost": "3.0.1",
+      "lightgbm": "4.6.0",
+      "hyperopt": "0.2.7",
+      "rdkit": "2025.3.6",
+      "torch": "2.9.0+cpu",
+      "torch-geometric": "2.7.0",
+      "chemprop": "2.2.1",
+      "lightning": "2.6.6",
+      "mace-torch": "0.3.15",
+      "e3nn": "0.4.4",
+      "ase": "3.28.0",
+      "statsmodels": "0.14.6"
+    },
+    "torch_cuda_available": false,
+    "torch_num_threads": 4
+  }
+}

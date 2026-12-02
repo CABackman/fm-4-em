@@ -1,0 +1,44 @@
+{
+  "timestamp_utc": "2026-12-02T10:44:40+00:00",
+  "git": {
+    "commit": "f7bedd66e7920d68d2ba3006d4eb5d31656ad978",
+    "branch": "data-preprocessing",
+    "dirty": true
+  },
+  "python": "3.11.18",
+  "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+  "hostname": "ab-fm4em",
+  "conda_env": "base",
+  "conda_prefix": "/home/ubuntu/miniforge3",
+  "argv": [
+    "05_PY_SCRIPTS/build_datasets.py"
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.1",
+    "lightgbm": "4.6.0",
+    "hyperopt": "0.2.7",
+    "rdkit": "2025.3.6",
+    "torch": "2.9.0+cpu",
+    "torch-geometric": "2.7.0",
+    "chemprop": "2.2.1",
+    "lightning": "2.6.6",
+    "mace-torch": "0.3.15",
+    "e3nn": "0.4.4",
+    "ase": "3.28.0",
+    "statsmodels": "0.14.6"
+  },
+  "torch_cuda_available": false,
+  "torch_num_threads": 4,
+  "extra": {
+    "config": {
+      "aggregate": "median_log",
+      "source_priority": "('QUAYLE', 'MATHIEU', 'MARRS')",
+      "keep_unambiguous_censored_for_classification": "True",
+      "manual_exclusions_csv": "/home/ubuntu/01_FOUNDATION_MODELS/01_DATASETS/manual_exclusions.csv"
+    }
+  }
+}

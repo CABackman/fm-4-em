@@ -6,9 +6,13 @@ Regression datasets (CD, HOF, IS), written to 01_DATASETS/<ds>/:
   random_seed{s}_split_test.npy            s = 0..N_RANDOM-1, 80/20 random split
   cluster_seed{s}_split_test.npy           s = 0..N_CLUSTER-1. Molecules are
                                            clustered once (ECFP4 -> TruncatedSVD(200)
-                                           -> normalise -> MiniBatchKMeans), with k
-                                           chosen by the highest silhouette over
-                                           k = K_MIN..K_MAX. Each split shuffles the
+                                           -> normalise -> MiniBatchKMeans) into a
+                                           fixed k = 10 for every dataset. The
+                                           silhouette sweep (k = 2..20, saved in the
+                                           manifest; see cluster_quality.py) is flat
+                                           at 0.08-0.12 with no stable peak, so k is
+                                           not data-driven; 10 gives enough cluster
+                                           combinations for 25 distinct ~20% hold-outs. Each split shuffles the
                                            clusters with seed s and holds out whole
                                            clusters until the test set is as close
                                            as possible to 20% of molecules.
@@ -22,7 +26,7 @@ Each split also gets <name>_cv_folds.npy: one entry per dataset row, the
 splits_manifest.json in each directory records the method, seeds, sizes and a
 hash of the ordered mol_id list, so a split can be checked against the dataset.
 
-    python 05_PY_SCRIPTS/make_splits.py [--n-random 25] [--n-cluster 25] [--k-min 2] [--k-max 20]
+    python 05_PY_SCRIPTS/make_splits.py [--n-random 25] [--n-cluster 25]
 """
 
 from __future__ import annotations
@@ -52,6 +56,7 @@ from modules.provenance import collect_provenance  # noqa: E402
 TEST_SIZE = 0.2
 N_FOLDS = 5
 CLUSTER_SEED = 0  # seed for the single clustering of each dataset
+N_CLUSTERS = 10
 
 
 def dataset_hash(mol_ids: pd.Series) -> str:
@@ -120,19 +125,33 @@ def regression_splits(csv: Path, n_random: int, n_cluster: int, k_min: int, k_ma
         splits.append({"name": f"random_seed{s}", "type": "random", "seed": s,
                        "n_test": len(test), "n_train": n - len(test)})
     X = cluster_features(df["SMILES"].tolist())
-    k, sweep = choose_k(X, k_min, k_max)
+    best_k, sweep = choose_k(X, k_min, k_max)
+    k = N_CLUSTERS
     labels = MiniBatchKMeans(n_clusters=k, random_state=CLUSTER_SEED, batch_size=1024,
                              n_init=50).fit_predict(X)
     np.save(out_dir / "cluster_labels.npy", labels.astype(np.int64))
-    for s in range(n_cluster):
+    # Draw cluster subsets with seeds 0, 1, 2, ... and keep the first n_cluster
+    # that are distinct and hold out between 10% and 30% of molecules. The seed
+    # that produced each split is recorded in its name and the manifest.
+    seen, accepted, s = set(), [], 0
+    while len(accepted) < n_cluster:
         test, held = multi_cluster_test(labels, s)
+        key = tuple(sorted(held))
+        if key not in seen and 0.10 <= len(test) / n <= 0.30:
+            seen.add(key)
+            accepted.append((s, test, held))
+        s += 1
+        if s > 10_000:
+            raise RuntimeError("could not find enough distinct cluster splits")
+    for s, test, held in accepted:
         name = f"cluster_seed{s}"
         _save(out_dir, name, test, cv_folds(n, test, s))
         splits.append({"name": name, "type": "cluster", "seed": s, "held_out_clusters": held,
                        "n_test": len(test), "n_train": n - len(test)})
     clustering = {"method": "ECFP4(2048) -> TruncatedSVD(200) -> L2 normalise -> "
                   "MiniBatchKMeans(n_init=50)", "seed": CLUSTER_SEED, "k": k,
-                  "k_selection": "max silhouette", "silhouette_sweep": sweep,
+                  "k_selection": "fixed (silhouette flat over k=2-20, no stable peak)",
+                  "silhouette_argmax_seed0": best_k, "silhouette_sweep": sweep,
                   "cluster_sizes": np.bincount(labels).tolist()}
     return {"dataset_csv": csv.name, "n_molecules": n,
             "mol_id_hash": dataset_hash(df["mol_id"]), "test_size": TEST_SIZE,

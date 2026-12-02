@@ -1,8 +1,8 @@
 {
-  "timestamp_utc": "2026-12-02T10:29:25+00:00",
+  "timestamp_utc": "2026-12-02T11:06:40+00:00",
   "git": {
-    "commit": "a64d2e2b9febcbe2d759066bda0f06e427b95b74",
-    "branch": "fix-chemeleon-loading",
+    "commit": "f7bedd66e7920d68d2ba3006d4eb5d31656ad978",
+    "branch": "data-preprocessing",
     "dirty": true
   },
   "python": "3.11.18",
@@ -11,7 +11,7 @@
   "conda_env": "base",
   "conda_prefix": "/home/ubuntu/miniforge3",
   "argv": [
-    "05_PY_SCRIPTS/regenerate_chemeleon_embeddings.py"
+    "05_PY_SCRIPTS/compute_embeddings.py"
   ],
   "packages": {
     "numpy": "2.2.6",
@@ -34,12 +34,14 @@
   "torch_cuda_available": false,
   "torch_num_threads": 4,
   "extra": {
-    "what": "chemeleon_embeddings.npy",
-    "source": "08_CLASSIFICATION/01_DATASETS/combined_IS_dataset.csv",
-    "column": "canonical_SMILES",
-    "shape": [
-      980,
-      2048
-    ]
+    "dataset_csv": "08_CLASSIFICATION/01_DATASETS/combined_IS_dataset.csv",
+    "n_molecules": 919,
+    "dropped": {
+      "morgan": 0,
+      "hq_descriptor": 0,
+      "chemeleon": 0,
+      "molclr": 0,
+      "maceoff_large": 1
+    }
   }
 }

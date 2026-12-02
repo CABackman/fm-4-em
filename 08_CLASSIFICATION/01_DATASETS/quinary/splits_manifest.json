@@ -1,0 +1,396 @@
+{
+  "dataset_csv": "combined_IS_dataset.csv",
+  "n_molecules": 919,
+  "mol_id_hash": "7bfaef894a47fa83",
+  "label": "quinary",
+  "test_size": 0.2,
+  "n_folds": 5,
+  "splits": [
+    {
+      "name": "random_seed0",
+      "type": "random_stratified",
+      "seed": 0,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed1",
+      "type": "random_stratified",
+      "seed": 1,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed2",
+      "type": "random_stratified",
+      "seed": 2,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed3",
+      "type": "random_stratified",
+      "seed": 3,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed4",
+      "type": "random_stratified",
+      "seed": 4,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed5",
+      "type": "random_stratified",
+      "seed": 5,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed6",
+      "type": "random_stratified",
+      "seed": 6,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed7",
+      "type": "random_stratified",
+      "seed": 7,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed8",
+      "type": "random_stratified",
+      "seed": 8,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed9",
+      "type": "random_stratified",
+      "seed": 9,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed10",
+      "type": "random_stratified",
+      "seed": 10,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed11",
+      "type": "random_stratified",
+      "seed": 11,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed12",
+      "type": "random_stratified",
+      "seed": 12,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed13",
+      "type": "random_stratified",
+      "seed": 13,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed14",
+      "type": "random_stratified",
+      "seed": 14,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed15",
+      "type": "random_stratified",
+      "seed": 15,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed16",
+      "type": "random_stratified",
+      "seed": 16,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed17",
+      "type": "random_stratified",
+      "seed": 17,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed18",
+      "type": "random_stratified",
+      "seed": 18,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed19",
+      "type": "random_stratified",
+      "seed": 19,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed20",
+      "type": "random_stratified",
+      "seed": 20,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed21",
+      "type": "random_stratified",
+      "seed": 21,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed22",
+      "type": "random_stratified",
+      "seed": 22,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed23",
+      "type": "random_stratified",
+      "seed": 23,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    },
+    {
+      "name": "random_seed24",
+      "type": "random_stratified",
+      "seed": 24,
+      "n_test": 184,
+      "n_train": 735,
+      "test_class_counts": [
+        35,
+        42,
+        43,
+        50,
+        14
+      ]
+    }
+  ],
+  "provenance": {
+    "timestamp_utc": "2026-12-02T11:15:46+00:00",
+    "git": {
+      "commit": "e5956fdf83a58dcd67b0107a563a8e01f178b4a3",
+      "branch": "data-preprocessing",
+      "dirty": true
+    },
+    "python": "3.11.18",
+    "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+    "hostname": "ab-fm4em",
+    "conda_env": "base",
+    "conda_prefix": "/home/ubuntu/miniforge3",
+    "argv": [
+      "05_PY_SCRIPTS/make_splits.py"
+    ],
+    "packages": {
+      "numpy": "2.2.6",
+      "pandas": "2.3.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.7.2",
+      "xgboost": "3.0.1",
+      "lightgbm": "4.6.0",
+      "hyperopt": "0.2.7",
+      "rdkit": "2025.3.6",
+      "torch": "2.9.0+cpu",
+      "torch-geometric": "2.7.0",
+      "chemprop": "2.2.1",
+      "lightning": "2.6.6",
+      "mace-torch": "0.3.15",
+      "e3nn": "0.4.4",
+      "ase": "3.28.0",
+      "statsmodels": "0.14.6"
+    },
+    "torch_cuda_available": false,
+    "torch_num_threads": 4
+  }
+}
