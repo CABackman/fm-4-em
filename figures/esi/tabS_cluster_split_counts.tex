@@ -1,26 +1,7 @@
 \begin{table}[h]
 \centering
-\caption{Train and test set sizes for the 25 random splits (seeds 0--24). Sizes are the same for every seed. Classification splits are stratified; test-set class counts are listed from the most to the least sensitive class.}
-\label{tab:random_split_counts}
-\begin{tabular}{llrrl}
-\hline
-\textbf{Task} & \textbf{Dataset} & \textbf{Train} & \textbf{Test} & \textbf{Test class counts} \\
-\hline
-Regression & \(\rho_{cryst}\) & 364 & 92 & -- \\
-Regression & HOF & 164 & 41 & -- \\
-Regression & IS & 655 & 164 & -- \\
-Classification & IS, binary & 735 & 184 & 77 / 107 \\
-Classification & IS, tertiary & 735 & 184 & 63 / 62 / 59 \\
-Classification & IS, quaternary & 735 & 184 & 46 / 51 / 52 / 35 \\
-Classification & IS, quinary & 735 & 184 & 35 / 42 / 43 / 50 / 14 \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Held-out clusters and test set size (\% of molecules) for each of the 25 cluster-based splits. Cluster numbers refer to Table~\ref{tab:clustering_statistics} and are separate for each dataset.}
-\label{tab:cluster_split_counts}
+\caption{Held-out clusters and test set size (\% of molecules) for each of the 25 cluster-based splits. Cluster numbers refer to Table~\ref{tab:tab_cluster_sizes} and are separate for each dataset.}
+\label{tab:tabS_cluster_split_counts}
 {\setlength{\tabcolsep}{4pt}
 \begin{tabular}{c ll ll ll}
 \hline

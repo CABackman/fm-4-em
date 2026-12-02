@@ -7,7 +7,7 @@ The LaTeX label is `tab:<script name>`.
 
 `common.py` is not a table: it holds the loading, statistics and formatting the scripts share.
 
-Run after the grid has finished (results are read from `07_OUTPUTS`; set `FM4EM_RESULTS`
+The tables and figures about data and splits can be run at any time. The results ones need the grid. Run after the grid has finished (results are read from `07_OUTPUTS`; set `FM4EM_RESULTS`
 to read another folder), from the repo root:
 
     for f in 05_PY_SCRIPTS/paper/t*.py 05_PY_SCRIPTS/paper/fig*.py; do python "$f"; done
@@ -18,6 +18,9 @@ dagger on any cell with fewer than 25 splits. The ESI `longtable`s need `\usepac
 
 | Script | Paper item (original numbering) |
 |---|---|
+| `tab_class_counts.py` | Main: IS class definitions and counts (Table 1) |
+| `tab_cluster_sizes.py` | Main: molecules per cluster (Table 3) |
+| `fig_split_similarity.py` | Main: train-test Tanimoto similarity, random vs cluster (Figure 3) |
 | `tab_regression_random.py` | Main: regression RMSE/R² per representation, random splits (Table 4) |
 | `tab_regression_cluster.py` | Main: same for cluster splits, plus pooled RMSE/R² (Table 6) |
 | `tab_ranks_random.py` | Main: average ranks, Friedman, Nemenyi, random splits (Table 5) |
@@ -34,6 +37,11 @@ dagger on any cell with fewer than 25 splits. The ESI `longtable`s need `\usepac
 | `tabS_classification_ttest.py` | ESI: t-tests vs best for classification (Table S.10) |
 | `tabS_classification_f1.py` | ESI: macro F1 per representation and head (new; the "Table ??" in Section 2.6) |
 | `tabS_classification_ranks.py` | ESI: average ranks by balanced accuracy (new) |
+| `figS_target_distributions.py` | ESI: target distributions (Figure S.1) |
+| `figS_IS_by_source.py` | ESI: IS values by source (Figure S.2) |
+| `figS_silhouette_sweep.py` | ESI: silhouette score vs k (needs `cluster_quality.py` output first) |
+| `tabS_random_split_counts.py` | ESI: random split sizes |
+| `tabS_cluster_split_counts.py` | ESI: held-out clusters and test size per cluster split |
 | `figS_residuals.py` | ESI: residual plots (Figure S.3) |
 | `figS_cluster_projection.py` | ESI: PCA of the cluster-split features, coloured by cluster and target (new, R4.1) |
 

@@ -1,0 +1,15 @@
+scheme,class,range,count
+binary,0,\(\mathrm{IS} \leq 8\),386
+binary,1,\(\mathrm{IS} > 8\),533
+tertiary,0,\(\mathrm{IS} \leq 6\),315
+tertiary,1,\(6 < \mathrm{IS} \leq 20\),311
+tertiary,2,\(\mathrm{IS} > 20\),293
+quaternary,0,\(\mathrm{IS} \leq 4\),232
+quaternary,1,\(4 < \mathrm{IS} \leq 10\),256
+quaternary,2,\(10 < \mathrm{IS} \leq 30\),258
+quaternary,3,\(\mathrm{IS} > 30\),173
+quinary,0,\(\mathrm{IS} \leq 3\),176
+quinary,1,\(3 < \mathrm{IS} \leq 8\),210
+quinary,2,\(8 < \mathrm{IS} \leq 18\),213
+quinary,3,\(18 < \mathrm{IS} \leq 40\),249
+quinary,4,\(\mathrm{IS} > 40\),71

@@ -1,11 +1,13 @@
-"""Train-test nearest-neighbour Tanimoto similarity for random vs cluster splits.
+"""Main-text figure: train-test nearest-neighbour Tanimoto similarity, random vs cluster
+splits (fig:cluster_split_similarity, was Figure 3).
 
 For every test molecule, T is its maximum Tanimoto similarity (ECFP4, 2048 bits)
 to any training molecule. Plots the fraction of test molecules with similarity
 >= T: thin lines are individual splits, bold lines pool all 25 splits of a type.
 
-Run from the repo root: python 05_PY_SCRIPTS/make_split_similarity_figure.py
-Writes figures/main/split_similarity.{pdf,png} and prints summary statistics.
+    python 05_PY_SCRIPTS/paper/fig_split_similarity.py
+Writes figures/main/fig_split_similarity.pdf/.png and .csv (median T and fractions per
+dataset and split type, the numbers quoted in the text).
 """
 import json
 from pathlib import Path
@@ -18,10 +20,10 @@ import pandas as pd
 from rdkit import Chem, DataStructs
 from rdkit.Chem import rdFingerprintGenerator
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "01_DATASETS"
-OUT = ROOT / "figures" / "main"
-OUT.mkdir(parents=True, exist_ok=True)
+import common as C
+
+NAME = Path(__file__).stem
+DATA = C.ROOT / "01_DATASETS"
 COLORS = {"random": "#0072B2", "cluster": "#D55E00"}
 TITLES = {"CD": r"$\rho_{cryst}$", "HOF": "HOF", "IS": "IS"}
 
@@ -79,6 +81,5 @@ handles = [plt.Line2D([], [], color=COLORS["random"], lw=2, label="Random"),
            plt.Line2D([], [], color="grey", lw=0.5, label="Individual split")]
 fig.legend(handles=handles, loc="upper center", ncol=3, frameon=False)
 fig.tight_layout(rect=(0, 0, 1, 0.92))
-for ext in ("pdf", "png"):
-    fig.savefig(OUT / f"split_similarity.{ext}", dpi=300)
 print(pd.DataFrame(rows).round(2).to_string(index=False))
+C.save_fig(fig, NAME, C.MAIN, pd.DataFrame(rows))

@@ -1,0 +1,8 @@
+task,dataset,n_train,n_test,test_class_counts
+Regression,CD,364,92,--
+Regression,HOF,164,41,--
+Regression,IS,655,164,--
+Classification,binary,735,184,77 / 107
+Classification,tertiary,735,184,63 / 62 / 59
+Classification,quaternary,735,184,46 / 51 / 52 / 35
+Classification,quinary,735,184,35 / 42 / 43 / 50 / 14
