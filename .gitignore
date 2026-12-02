@@ -13,10 +13,20 @@ dist/
 *.egg-info/
 .DS_Store
 07_OUTPUTS
-04_FM_CPS
+# FM checkpoints: only the files needed to run are tracked (via LFS)
+04_FM_CPS/*
+!04_FM_CPS/chemeleon_mp.pt
+!04_FM_CPS/MolCLR/
+04_FM_CPS/MolCLR/*
+!04_FM_CPS/MolCLR/LICENSE
+!04_FM_CPS/MolCLR/models/
+!04_FM_CPS/MolCLR/ckpt/
+04_FM_CPS/MolCLR/ckpt/*
+!04_FM_CPS/MolCLR/ckpt/pretrained_gin/
+04_FM_CPS/MolCLR/ckpt/pretrained_gin/*
+!04_FM_CPS/MolCLR/ckpt/pretrained_gin/checkpoints/
 06_NOTEBOOKS/ML_for_impact_sensitivity_prediction
 tmp/
 *.pkl
 *.npz
 07_OUTPUTS/
-04_FM_CPS/
