@@ -65,7 +65,8 @@ def main() -> int:
 
     results.append({"representation": "hq_descriptors", "import": "ok"})
 
-    # CheMeleon
+    # CheMeleon. Embeddings stored before the loading fix (fix-chemeleon-loading)
+    # came from a randomly initialised MPNN, so they will not match until regenerated.
     t = time.time()
     from modules.chemeleon_embds import chemeleon_embedding
 

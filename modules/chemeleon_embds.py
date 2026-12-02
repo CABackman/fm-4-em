@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Iterable
 
 import numpy as np
@@ -9,7 +10,7 @@ from chemprop.data.collate import collate_batch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-DEFAULT_CKPT_PATH = "04_FM_Embeddings/04_FM_CPS/chemeleon_mp.pt"
+DEFAULT_CKPT_PATH = str(Path(__file__).resolve().parents[1] / "04_FM_CPS" / "chemeleon_mp.pt")
 
 
 def chemeleon_embedding(
@@ -45,24 +46,25 @@ def chemeleon_embedding(
     dataset = data.MoleculeDataset(datapoints, featurizer=featurizer)
     dataloader = DataLoader(dataset=dataset, batch_size=64, shuffle=False, collate_fn=collate_batch)
 
-    # Load model checkpoint (support common Chemprop checkpoint layouts).
+    # Load the CheMeleon checkpoint. The file holds the hyper-parameters and
+    # state dict of a BondMessagePassing block only (keys W_i, W_h, W_o), so the
+    # weights must be loaded into the message-passing module itself, strictly.
+    # (Previously they were loaded into the full MPNN with strict=False; no key
+    # matched, so embeddings came from a randomly initialised network.)
     try:
-        checkpoint = torch.load(ckpt_path, map_location="cpu")
+        checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     except FileNotFoundError as e:
         raise FileNotFoundError(f"CheMeleon checkpoint not found: {ckpt_path}") from e
 
-    hyper_parameters = checkpoint.get("hyper_parameters", {}) if isinstance(checkpoint, dict) else {}
-    state_dict = (
-        checkpoint.get("state_dict", checkpoint) if isinstance(checkpoint, dict) else checkpoint
-    )
+    mp = nn.BondMessagePassing(**checkpoint["hyper_parameters"])
+    mp.load_state_dict(checkpoint["state_dict"])  # strict: fails loudly on any mismatch
 
-    mp = nn.BondMessagePassing(**hyper_parameters)
+    # Same assembly as the official CheMeleon fingerprint recipe: mean
+    # aggregation, no batch norm. The FFN is unused by `fingerprint`.
     agg = nn.MeanAggregation()
-    ffn = nn.RegressionFFN()
-    mpnn = models.MPNN(mp, agg, ffn, batch_norm=True, metrics=[nn.metrics.RMSE()])
-    mpnn.load_state_dict(state_dict, strict=False)
+    ffn = nn.RegressionFFN(input_dim=mp.output_dim)
+    mpnn = models.MPNN(mp, agg, ffn, batch_norm=False)
     mpnn.to(device).float().eval()
-    
 
     embeds: list[torch.Tensor] = []
     with torch.no_grad():
