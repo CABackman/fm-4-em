@@ -39,6 +39,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.model_selection import (
+    PredefinedSplit,
     GridSearchCV,
     RandomizedSearchCV,
     StratifiedKFold,
@@ -123,6 +124,8 @@ def parse_args() -> argparse.Namespace:
         help="Fraction reserved for final stratified testing.",
     )
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--save_ckpt", action="store_true",
+                        help="Also save the fitted model pickle (off by default for batch runs).")
     parser.add_argument(
         "--cv_splits",
         type=int,
@@ -283,7 +286,7 @@ def make_search(
         # LinearSVC's dual parameter must be a boolean in older sklearn
         # versions. Use the dual formulation only when a typical inner-CV
         # training fold has fewer rows than feature columns.
-        inner_train_size = n_train_samples * (cv.n_splits - 1) / cv.n_splits
+        inner_train_size = n_train_samples * (cv.get_n_splits() - 1) / cv.get_n_splits()
         use_dual = n_features > inner_train_size
         estimator = make_pipeline(
             LinearSVC(
@@ -585,18 +588,13 @@ def main() -> None:
         )
         return
 
-    train_class_counts = pd.Series(y[train_idx]).value_counts()
-    if int(train_class_counts.min()) < args.cv_splits:
-        raise ValueError(
-            "The training split has too few examples per class for "
-            f"{args.cv_splits}-fold CV: {train_class_counts.to_dict()}"
-        )
-
-    cv = StratifiedKFold(
-        n_splits=args.cv_splits,
-        shuffle=True,
-        random_state=args.seed,
-    )
+    # Saved CV folds (make_splits.py): one entry per row, -1 for test rows.
+    folds_path = split_path.with_name(split_path.name.replace("_split_test.npy", "_cv_folds.npy"))
+    folds = np.load(folds_path)
+    if not ((folds[test_idx] == -1).all() and (folds[train_idx] >= 0).all()):
+        raise ValueError(f"CV fold file does not match the test split: {folds_path}")
+    cv = PredefinedSplit(test_fold=folds[train_idx])  # positions within train_idx
+    args.cv_splits = int(cv.get_n_splits())
     search = make_search(
         model_name=args.model,
         seed=args.seed,
@@ -630,16 +628,8 @@ def main() -> None:
     )
     test_predictions = best_model.predict(embeddings[test_idx])
 
-    run_name = f"test_size={args.test_size:g}_seed={args.seed}"
-    outdir = (
-        output_root
-        / f"{started_at:%Y%m%d}"
-        / "IS_classification"
-        / args.classification
-        / args.model
-        / args.embedding
-        / run_name
-    )
+    outdir = (output_root / args.classification / args.embedding / args.model
+              / f"random_seed{args.seed}")
     outdir.mkdir(parents=True, exist_ok=True)
     write_provenance(outdir, extra={"args": vars(args)})
 
@@ -671,7 +661,11 @@ def main() -> None:
     }
 
     model_path = outdir / "model_and_results.pkl"
-    joblib.dump(artifact, model_path)
+    if args.save_ckpt:
+        joblib.dump(artifact, model_path)
+    best_i = int(np.argmin(search.cv_results_["rank_test_score"]))
+    fold_keys = sorted(k for k in search.cv_results_ if k.startswith("split") and k.endswith("_test_score"))
+    cv_fold_scores = [float(search.cv_results_[k][best_i]) for k in fold_keys]
 
     prediction_table = data.iloc[test_idx].copy()
     prediction_table.insert(0, "row_index", test_idx)
@@ -692,12 +686,18 @@ def main() -> None:
         "class_counts": pd.Series(y).value_counts().sort_index().to_dict(),
         "best_params": search.best_params_,
         "best_cv_score": float(search.best_score_),
+        "cv": {"metric": args.scoring, "fold_scores": cv_fold_scores},
+        "split": f"random_seed{args.seed}",
+        "task": "classification",
         "train_metrics": train_metrics,
         "test_metrics": test_metrics,
+        "test_predictions": {
+            "mol_id": data["mol_id"].iloc[test_idx].tolist() if "mol_id" in data else test_idx.tolist(),
+            "y_true": y[test_idx].tolist(), "y_pred": test_predictions.tolist()},
         "dataset_path": str(dataset_path),
         "embedding_path": str(embedding_path),
         "split_path": str(split_path),
-        "model_path": str(model_path),
+        "model_path": str(model_path) if args.save_ckpt else None,
         "started_at": artifact["started_at"],
         "finished_at": artifact["finished_at"],
         "duration_seconds": artifact["duration_seconds"],

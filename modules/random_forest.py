@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+import os
 import numpy as np
 import pandas as pd
 import sklearn
@@ -34,6 +36,7 @@ def fit_random_forest_with_fixed_split(
     *,
     model_type: str = "random_forest",
     seed: int = 42,
+    cv: Any = None,
     cv_splits: int = 3,
     scoring: str = "neg_mean_absolute_error",
     n_iter: int = 20,
@@ -56,7 +59,8 @@ def fit_random_forest_with_fixed_split(
     if X.shape[0] != len(y):
         raise ValueError(f"X has {X.shape[0]} rows but y has {len(y)}")
 
-    cv = KFold(n_splits=cv_splits, shuffle=True, random_state=seed)
+    # Use the saved CV folds when given (sklearn PredefinedSplit over the train rows).
+    cv = cv if cv is not None else KFold(n_splits=cv_splits, shuffle=True, random_state=seed)
 
     # Fixed split
     X_train, y_train = X[train_idx], y[train_idx]
@@ -137,7 +141,7 @@ def fit_random_forest_with_fixed_split(
         n_iter=n_iter,
         scoring=scoring,
         cv=cv,
-        n_jobs=-1,
+        n_jobs=int(os.environ.get("FM4EM_N_JOBS", "-1")),
         random_state=seed,
         verbose=100,
     )
@@ -154,6 +158,7 @@ def fit_random_forest_with_fixed_split(
 
     print("Done!")
     return {
+        "pred_test": np.asarray(pred_test).ravel().tolist(),
         "best_estimator": rf_gs.best_estimator_,   
         "best_params": rf_gs.best_params_,
         "best_score": rf_gs.best_score_,

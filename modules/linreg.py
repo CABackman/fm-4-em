@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+import os
+from typing import Any
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -45,6 +48,7 @@ def fit_linear_model_with_fixed_split(
     test_idx: np.ndarray,
     *,
     seed: int = 0,
+    cv: Any = None,
     cv_splits: int = 5,
     alphas: np.ndarray = np.logspace(-2, 1, 60),
     l1_ratios: np.ndarray = (0.0, 0.0025, 0.005, 0.01, 0.015, 0.02, 0.035),
@@ -93,7 +97,8 @@ def fit_linear_model_with_fixed_split(
     """
     y = np.asarray(y).ravel()
 
-    cv = KFold(n_splits=cv_splits, shuffle=True, random_state=seed)
+    # Use the saved CV folds when given (sklearn PredefinedSplit over the train rows).
+    cv = cv if cv is not None else KFold(n_splits=cv_splits, shuffle=True, random_state=seed)
 
     X = np.asarray(X)
     if X.shape[0] != len(y):
@@ -117,7 +122,7 @@ def fit_linear_model_with_fixed_split(
         n_iter=50,
         scoring=scoring,
         cv=cv,
-        n_jobs=-1,
+        n_jobs=int(os.environ.get("FM4EM_N_JOBS", "-1")),
         random_state=seed
     )
     enet_gs.fit(X_train, y_train)
@@ -133,6 +138,7 @@ def fit_linear_model_with_fixed_split(
     search = enet_gs
     search_type = type(enet_gs).__name__
     out = {
+        "pred_test": np.asarray(pred_test).ravel().tolist(),
         "best_estimator": getattr(search, "best_estimator_", None),
         "best_params": getattr(search, "best_params_", None),
         "best_score": getattr(search, "best_score_", None),

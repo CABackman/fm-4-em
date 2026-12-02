@@ -150,8 +150,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output_dir",
         type=str,
-        default="07_OUTPUTS",
-        help="Root output directory for checkpoints/results",
+        default="07_OUTPUTS/regression",
+        help="Root output directory; results go to <root>/<dataset>/<embedding>/<model>/<split>/seed=<seed>/",
     )
 
     parser.add_argument(
@@ -159,6 +159,12 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=42,
         help="Model/training seed",
+    )
+
+    parser.add_argument(
+        "--save_ckpt",
+        action="store_true",
+        help="Also save the fitted model (large for RF/XGB). Off by default for batch runs.",
     )
 
     parser.add_argument(
@@ -283,6 +289,7 @@ def run_rf(embd: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx: np.
         train_idx,
         test_idx,
         seed=args.seed,
+        cv=args.cv,
     )
 
 def run_xgboost(embd: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx: np.ndarray, args: argparse.Namespace):
@@ -292,6 +299,7 @@ def run_xgboost(embd: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx
         train_idx,
         test_idx,
         seed=args.seed,
+        cv=args.cv,
         model_type="xgboost"
     )
 
@@ -302,6 +310,7 @@ def run_linear(embd: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx:
         train_idx,
         test_idx,
         seed=args.seed,
+        cv=args.cv,
         cv_splits=5,
         alphas=np.logspace(-5, 1, 30),
         l1_ratios=(0.0, 1e-4, 0.0025, 0.005, 0.01, 0.015, 0.02, 0.035),
@@ -319,7 +328,8 @@ def run_mlp(embd: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx: np
         train_idx,
         test_idx,
         seed=args.seed,
-        cv_splits=3,
+        cv=args.cv,
+        cv_splits=5,
         n_iter=20,
         scoring="neg_mean_absolute_error",
         # per-trial training budget (early stopping typically ends much sooner)
@@ -348,7 +358,25 @@ def run_tabpfn(embd: np.ndarray, y: np.ndarray, train_idx: np.ndarray, test_idx:
     )
 
 
-if __name__ == "__main__":
+def _cv_fold_scores(model_dict: dict) -> dict:
+    """Per-fold CV scores of the selected hyper-parameters (score sign as in sklearn)."""
+    cvr = model_dict.get("cv_results")
+    try:
+        if isinstance(cvr, list):  # MLP: list of trials with fold_scores (MAE, lower is better)
+            best = min(cvr, key=lambda t: t["mean_score"])
+            return {"metric": "MAE", "fold_scores": [float(x) for x in best["fold_scores"]]}
+        if isinstance(cvr, dict):  # sklearn search
+            i = int(np.argmin(cvr["rank_test_score"]))
+            keys = sorted(k for k in cvr if k.startswith("split") and k.endswith("_test_score"))
+            return {"metric": "neg_MAE", "fold_scores": [float(cvr[k][i]) for k in keys]}
+    except Exception as exc:  # noqa: BLE001
+        return {"error": str(exc)}
+    return {}
+
+
+def main() -> None:
+    from sklearn.model_selection import PredefinedSplit
+
     args = parse_args()
 
     base_dir = Path(os.environ.get("PROJECT_DIR", REPO_ROOT)).resolve()
@@ -356,148 +384,88 @@ if __name__ == "__main__":
     embeddings_dir = (base_dir / args.embeddings_dir).resolve()
 
     dataset_path = Path(args.data_csv).expanduser().resolve() if args.data_csv else _infer_data_csv(datasets_dir, args.dataset)
-
-    # Embedding path convention:
-    #   02_EMBEDDINGS/<dataset>/<encoder>.npy
-    # For explicit paths, use --embedding_path.
     embedding_path = (
         Path(args.embedding_path).expanduser().resolve()
         if args.embedding_path
         else _infer_embedding_path(embeddings_dir, args.dataset, args.embedding)
     )
-
     test_idx_path = (
         Path(args.test_idx_path).expanduser().resolve()
         if args.test_idx_path
         else _infer_test_idx_path(datasets_dir, args.dataset, args.split, args.split_seed)
     )
-
-    print(f"Dataset CSV:     {dataset_path}")
-    print(f"Embedding file:  {embedding_path}")
-    print(f"Test idx file:   {test_idx_path}")
-
-
-    if not dataset_path.exists():
-        raise FileNotFoundError(f"Dataset CSV not found: {dataset_path}")
-    if not embedding_path.exists():
-        raise FileNotFoundError(f"Embeddings not found: {embedding_path}")
-    if not test_idx_path.exists():
-        raise FileNotFoundError(f"Test split not found: {test_idx_path}")
+    folds_path = test_idx_path.with_name(test_idx_path.name.replace("_split_test.npy", "_cv_folds.npy"))
+    for p in (dataset_path, embedding_path, test_idx_path, folds_path):
+        if not p.exists():
+            raise FileNotFoundError(p)
 
     data = pd.read_csv(dataset_path)
-    if "Unnamed: 0" in data.columns:
-        data = data.drop(columns="Unnamed: 0")
-
-    y = data["val"].to_numpy() 
-
+    y = data["val"].to_numpy(dtype=float)
     embd = np.load(embedding_path)
     if embd.ndim == 1:
         embd = embd.reshape(-1, 1)
     if embd.shape[0] != len(y):
-        raise ValueError(
-            f"Embedding rows ({embd.shape[0]}) do not match dataset rows ({len(y)}). "
-            f"Embedding file: {embedding_path}"
-        )
-    embd_dims = int(embd.shape[1])
+        raise ValueError(f"Embedding rows ({embd.shape[0]}) != dataset rows ({len(y)}): {embedding_path}")
 
     train_idx, test_idx = _load_indices(test_idx_path, n=len(y))
+    folds = np.load(folds_path)
+    if not ((folds[test_idx] == -1).all() and (folds[train_idx] >= 0).all()):
+        raise ValueError(f"CV fold file does not match the test split: {folds_path}")
+    # PredefinedSplit indexes rows of X_train, i.e. positions within train_idx.
+    args.cv = PredefinedSplit(test_fold=folds[train_idx])
 
-    # Output directory includes split + embedding for reproducibility
-    outdir = (
-        base_dir
-        / args.output_dir
-        / f"{datetime.now():%Y%m%d}"
-        / args.dataset
-        / args.model
-        / f"{args.embedding}"
-        / f"split={args.split}_modelseed={args.seed}"
-    )
+    outdir = (base_dir / args.output_dir / args.dataset / args.embedding / args.model
+              / args.split / f"seed={args.seed}")
     outdir.mkdir(parents=True, exist_ok=True)
-    write_provenance(outdir, extra={"args": vars(args)})
+    write_provenance(outdir, extra={"args": {k: v for k, v in vars(args).items() if k != "cv"}})
 
-    MODELS = {
-        "rf": run_rf,
-        "xgboost": run_xgboost,  # same function, different model_type
-        "linear": run_linear,
-        "mlp": run_mlp,
-        "tabpfn": run_tabpfn,
-    }
-    
-    fit_fn = MODELS[args.model]
-    model_dict = fit_fn(embd, y, train_idx, test_idx,  args)
+    MODELS = {"rf": run_rf, "xgboost": run_xgboost, "linear": run_linear, "mlp": run_mlp,
+              "tabpfn": run_tabpfn}
+    t0 = datetime.now()
+    model_dict = MODELS[args.model](embd, y, train_idx, test_idx, args)
+    seconds = (datetime.now() - t0).total_seconds()
 
-    # Metadata
-    model_dict["embedding_name"] = args.embedding
-    model_dict["embedding_path"] = str(embedding_path)
-    model_dict["dataset"] = args.dataset
-    model_dict["dataset_path"] = str(dataset_path)
-    model_dict["split"] = args.split
-    model_dict["split_seed"] = args.split_seed
-    model_dict["test_idx_path"] = str(test_idx_path)
-    model_dict["run_config"] = vars(args)
-    model_dict["embedding_dim"] = embd_dims
-    model_dict["timestamp"] = datetime.now().isoformat()
+    if args.save_ckpt:
+        ckpt_dir = outdir / "ckpts"
+        ckpt_dir.mkdir(exist_ok=True)
+        stem = f"{args.embedding}_model={args.model}_seed={args.seed}"
+        if model_dict.get("save_type") == "torch":
+            torch.save(model_dict, ckpt_dir / f"{stem}.pt")
+        else:
+            joblib.dump(model_dict, ckpt_dir / f"{stem}.pkl")
 
-    # Save
-    ckpt_dir = outdir / "ckpts"
-    ckpt_dir.mkdir(parents=True, exist_ok=True)
-
-    stem = f"{args.embedding}_model={args.model}_seed={args.seed}"
-
-    if model_dict.get("save_type") == "sklearn":
-        path = ckpt_dir / f"{stem}.pkl"
-        try:
-            joblib.dump(model_dict, path)
-        except Exception as e:
-            # Some estimators (or nested objects) may not be picklable in some environments.
-            # Fall back to a lightweight JSON that at least captures metrics + provenance.
-            print(
-                f"[WARN] joblib dump failed ({type(e).__name__}: {e}). "
-                "Falling back to JSON without estimator artifacts."
-            )
-            safe_dict = dict(model_dict)
-            for k in ["best_estimator", "cv_results", "pred_train", "pred_test"]:
-                safe_dict.pop(k, None)
-
-            path = ckpt_dir / f"{stem}.json"
-            path.write_text(json.dumps(safe_dict, indent=2, default=str))
-    elif model_dict.get("save_type") == "torch":
-        path = ckpt_dir / f"{stem}.pt"
-        torch.save(model_dict, path)
-    else:
-        # Fallback: still write something useful
-        path = ckpt_dir / f"{stem}.json"
-        path.write_text(json.dumps(model_dict, indent=2, default=str))
-
-    # Always write a small JSON summary for quick inspection
+    pred_test = model_dict.get("pred_test")
     summary = {
+        "task": "regression",
         "dataset": args.dataset,
-        "model": args.model,
         "embedding": args.embedding,
-        "embedding_dim": embd_dims,
+        "embedding_dim": int(embd.shape[1]),
+        "model": args.model,
         "split": args.split,
-        "split_seed": args.split_seed,
         "seed": args.seed,
+        "n_train": int(len(train_idx)),
+        "n_test": int(len(test_idx)),
+        "n_cv_folds": int(folds.max() + 1),
+        "best_params": model_dict.get("best_params"),
+        "cv": _cv_fold_scores(model_dict),
+        "train_metrics": (model_dict.get("train_metrics") or model_dict.get("train")
+                          or (model_dict.get("train_info") or {}).get("train")),
+        "test_metrics": (model_dict.get("test_metrics") or model_dict.get("test")
+                         or model_dict.get("test_info")),
+        "test_predictions": None if pred_test is None else {
+            "mol_id": data["mol_id"].iloc[test_idx].tolist() if "mol_id" in data else test_idx.tolist(),
+            "y_true": y[test_idx].tolist(), "y_pred": list(map(float, pred_test))},
+        "fit_seconds": seconds,
         "dataset_path": str(dataset_path),
         "embedding_path": str(embedding_path),
         "test_idx_path": str(test_idx_path),
-        "outdir": str(outdir),
-        "timestamp": model_dict["timestamp"],
-        # sklearn baselines use train_metrics/test_metrics; MLP tuner uses train_info/test_metrics
-        "train_metrics": (
-            model_dict.get("train_metrics")
-            or model_dict.get("train")
-            or (model_dict.get("train_info") or {}).get("train")
-        ),
-        "test_metrics": (
-            model_dict.get("test_metrics")
-            or model_dict.get("test")
-            or model_dict.get("test_info")
-        ),
+        "timestamp": datetime.now().isoformat(),
     }
+    # summary.json is written last: its presence marks the run as complete.
     (outdir / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
+    print(f"[{args.dataset}/{args.embedding}/{args.model}/{args.split}/seed={args.seed}] "
+          f"test {summary['test_metrics']}  ({seconds:.0f}s) -> {outdir}")
 
-    print(f"Results saved to: {ckpt_dir}")
-    summary_path = outdir / f"summary_seed={args.seed}.json"
-    summary_path.write_text(json.dumps(summary, indent=2, default=str))
-    print(f"Summary saved to: {summary_path}")
+
+if __name__ == "__main__":
+    main()

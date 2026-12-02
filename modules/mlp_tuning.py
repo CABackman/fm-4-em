@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 """Hyperparameter tuning for the VanillaMLP probe.
 
 training + tuning wrapper analogous to the sklearn
@@ -89,6 +91,7 @@ def tune_mlp_with_fixed_split(
     test_idx: np.ndarray,
     *,
     seed: int = 42,
+    cv: Any = None,
     cv_splits: int = 3,
     scoring: str = "neg_mean_absolute_error",
     n_iter: int = 20,
@@ -155,7 +158,8 @@ def tune_mlp_with_fixed_split(
     device_t = torch.device(device)
 
     # CV on TRAIN only
-    cv = KFold(n_splits=cv_splits, shuffle=True, random_state=seed)
+    # Use the saved CV folds when given (sklearn PredefinedSplit over the train rows).
+    cv = cv if cv is not None else KFold(n_splits=cv_splits, shuffle=True, random_state=seed)
 
     if param_distributions is None:
         param_distributions = _default_param_distributions()
@@ -307,8 +311,13 @@ def tune_mlp_with_fixed_split(
     )
 
     test_metrics = eval_metrics(best_model, X_test, y_test_scaled, y_scaler = final_y_scaler)
+    best_model.eval()
+    with torch.no_grad():
+        _pred = best_model(X_test).detach().cpu().numpy().reshape(-1, 1)
+    pred_test = final_y_scaler.inverse_transform(_pred).ravel().tolist()
 
     return {
+        "pred_test": pred_test,
         "best_estimator": {
             "model_state_dict": {k: v.detach().cpu() for k, v in best_model.state_dict().items()},
             "scaler": scaler,
