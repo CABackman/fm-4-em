@@ -196,21 +196,20 @@ def build_cd(raw_dir: Path, log: CleaningLog, cfg: CleaningConfig) -> pd.DataFra
     # Appleton rows come from two tables with their own densities: the Mathieu
     # set (props log(h50) exp / HGAS calc / HSUB calc share one density) and the
     # HOF exp set. 54 molecules have different densities in the two (median
-    # difference ~0.06 g/cc). Prefer the Mathieu-set density, as the original
-    # keep-first rule did in practice, and log every conflict.
-    df = df.assign(_hof=(df["prop"] == "HOF exp").astype(int)).sort_values(
-        ["_hof", "source_row"], kind="stable")
-    keep = ~df.duplicated("mol_id", keep="first")
-    kept_val = df[keep].set_index("mol_id")["Density [g/cc]"]
-    extra = df[~keep]
-    differs = ~np.isclose(extra["Density [g/cc]"].values,
-                          kept_val.reindex(extra["mol_id"]).values)
-    log.drop(extra[differs], ds, "conflicting_density",
-             [f"density {v} differs from kept Mathieu-set value {kept_val[m]}"
-              for v, m in zip(extra["Density [g/cc]"][differs], extra["mol_id"][differs])])
-    log.drop(extra[~differs], ds, "repeated_row",
+    # difference ~0.06 g/cc). Use the median of the distinct values per
+    # molecule, and log every row that was merged.
+    first_row = ~df.duplicated("mol_id", keep="first")
+    distinct = df.drop_duplicates(["mol_id", "Density [g/cc]"])
+    median = distinct.groupby("mol_id")["Density [g/cc]"].median()
+    n_distinct = distinct.groupby("mol_id").size()
+    extra = df[~first_row]
+    conflict = (n_distinct.reindex(extra["mol_id"]) > 1).values
+    log.drop(extra[conflict], ds, "conflicting_density",
+             "molecule has several densities in APP2024; median of distinct values used")
+    log.drop(extra[~conflict], ds, "repeated_row",
              "same molecule listed under several Appleton properties")
-    df = df[keep].sort_values("source_row")
+    df = df[first_row].copy()
+    df["Density [g/cc]"] = df["mol_id"].map(median)
     log.count(ds, "final", df, unit="molecules")
     return pd.DataFrame({"mol_id": df["mol_id"].values, "SMILES": df["SMILES"].values,
                          "OB": df["OB"].values, "val": df["Density [g/cc]"].values})
