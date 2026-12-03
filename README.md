@@ -6,45 +6,87 @@ This repository benchmarks frozen molecular foundation-model embeddings for low-
 
 The molecular representations are:
 
-- CheMeleon, MolCLR, and MACE-OFF embeddings
+- CheMeleon, MolCLR and MACE-OFF (large) embeddings
 - Morgan (ECFP4) fingerprints
 - Quayle hand-crafted energetic-material descriptors
+- Two controls: all RDKit 2D descriptors, and MACE-OFF with random weights
 
-Each representation is evaluated with linear regression, random forest, XGBoost, and multilayer perceptron prediction heads.
+Regression (crystal density, heat of formation, impact sensitivity) uses linear, random forest, XGBoost and MLP heads. Impact-sensitivity classification (binary to quinary schemes) uses SVC, logistic regression, random forest, LightGBM, naive Bayes and XGBoost heads.
 
-Models are tested on five 80/20 random train/test splits and five structure-based splits that hold out clusters defined from Morgan fingerprints. The cluster splits reduce leakage between close molecular analogues and test performance on structurally distinct molecules.
+Each model is evaluated on 25 random 80/20 splits and 25 cluster splits, with hyper-parameters chosen by 5-fold CV on the training set. Cluster splits group molecules into k = 10 clusters (ECFP4, TruncatedSVD, k-means) and hold out whole clusters until about 20% of molecules are in the test set.
 
-## Key result
+## Getting started
 
-MACE-OFF performs best overall, while the Quayle descriptors are the most robust under structure-based splits. All representations perform worse on the harder cluster splits, and numerical impact-sensitivity prediction remains limited by noisy data.
-
-## Environment
-
-Everything runs on CPU in a single conda env, `fm4em-cpu`, with the ML stack pinned to the versions used for the paper results.
+The CheMeleon and MolCLR checkpoints are stored with Git LFS, so install Git LFS before cloning (or run `git lfs pull` after cloning):
 
 ```bash
-# exact rebuild from the lockfiles
+git lfs install
+git clone https://github.com/CABackman/fm-4-em.git
+cd fm-4-em
+```
+
+Everything runs on CPU in a single conda env, `fm4em-cpu`, pinned to the versions used for the paper:
+
+```bash
 conda create -n fm4em-cpu --file env/conda-linux-64.lock
 conda run -n fm4em-cpu pip install --no-deps -r env/pip-lock.txt
 
-# check it: computes every representation for a few molecules and compares
+# check: computes every representation for a few molecules and compares
 # against the stored embeddings in 02_EMBEDDINGS/CD
 conda run -n fm4em-cpu python env/verify_env.py
 ```
 
-`environment.yml` holds the loose spec the lockfiles were solved from. Each training run writes `provenance.json` (git commit, dirty flag, package versions, command line) next to its outputs via `modules/provenance.py`.
+`environment.yml` holds the loose spec the lockfiles were solved from. The MACE-OFF weights are not in the repository; `mace-torch` downloads them the first time they are used.
+
+## Reproducing the results
+
+Run from the repository root, in the `fm4em-cpu` env. The cleaned datasets, splits and representations are already in the repository, so steps 1–3 are only needed to rebuild them.
+
+```bash
+# 1. clean the raw data -> 01_DATASETS/<CD|HOF|IS>/, 08_CLASSIFICATION/01_DATASETS/
+python 05_PY_SCRIPTS/build_datasets.py
+
+# 2. compute representations -> 02_EMBEDDINGS/
+python 05_PY_SCRIPTS/compute_embeddings.py
+python 05_PY_SCRIPTS/compute_baseline_representations.py
+
+# 3. make the random and cluster splits and CV folds
+python 05_PY_SCRIPTS/make_splits.py
+
+# 4. train every model (restartable; only missing runs are done)
+python 05_PY_SCRIPTS/run_all.py --dry-run     # count the tasks
+python 05_PY_SCRIPTS/run_all.py               # uses all cores; --workers N to limit
+
+# 5. collect results -> 07_OUTPUTS/results/
+python 05_PY_SCRIPTS/collect_results.py
+
+# 6. paper tables and figures -> figures/main/, figures/esi/
+python 05_PY_SCRIPTS/cluster_quality.py      # needed for the silhouette figure
+for f in 05_PY_SCRIPTS/paper/t*.py 05_PY_SCRIPTS/paper/fig*.py; do python "$f"; done
+```
+
+Each training run writes `summary.json` and `provenance.json` (git commit, package versions, command line) to `07_OUTPUTS/`. `05_PY_SCRIPTS/paper/README.md` maps each script to its table or figure and describes the statistics.
 
 ## Repository contents
 
-- `01_DATASETS/`: curated datasets and saved split indices
-- `02_EMBEDDINGS/`: precomputed molecular representations
-- `05_PY_SCRIPTS/`: training and analysis scripts
-- `06_NOTEBOOKS/`: preprocessing, embedding, and results notebooks
-- `07_OUTPUTS/`: model outputs and evaluation results (not tracked on git)
+- `01_DATASETS/`: raw and cleaned datasets, cleaning log, split indices
+- `02_EMBEDDINGS/`: precomputed representations
+- `04_FM_CPS/`: CheMeleon and MolCLR checkpoints (Git LFS) and MolCLR model code
+- `05_PY_SCRIPTS/`: pipeline scripts; `paper/` makes the tables and figures
+- `06_NOTEBOOKS/`: original exploratory notebooks
+- `08_CLASSIFICATION/`: IS classification datasets, splits and representations
+- `modules/`: shared code (featurisers, models, splits)
+- `env/`: lockfiles and environment check
+- `figures/`: generated tables and figures
+- `07_OUTPUTS/`: model outputs (not tracked)
 
 ## Licence
 
-Code written for this repository is MIT (`LICENSE`). `modules/HQ_featureextractor.py` is GPL-3.0 (`LICENSES/GPL-3.0.txt`). MACE-OFF weights are not redistributed here; they are downloaded at run time and are under the Academic Software License (non-commercial use only). Third-party data, models and code are listed in `THIRD_PARTY_LICENSES.md`.
+Code written for this repository is MIT (`LICENSE`). `modules/HQ_featureextractor.py` is GPL-3.0 (`LICENSES/GPL-3.0.txt`). MACE-OFF weights are under the Academic Software License (non-commercial use only) and are not redistributed here. Third-party data, models and code are listed in `THIRD_PARTY_LICENSES.md`.
+
+## Citation
+
+Code and data archive: Zenodo, DOI to be added.
 
 ## Paper Abstract & Link
 **DOI**:
