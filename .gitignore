@@ -20,6 +20,8 @@ dist/
 04_FM_CPS/MolCLR/*
 !04_FM_CPS/MolCLR/LICENSE
 !04_FM_CPS/MolCLR/models/
+04_FM_CPS/MolCLR/models/*
+!04_FM_CPS/MolCLR/models/ginet_molclr.py
 !04_FM_CPS/MolCLR/ckpt/
 04_FM_CPS/MolCLR/ckpt/*
 !04_FM_CPS/MolCLR/ckpt/pretrained_gin/

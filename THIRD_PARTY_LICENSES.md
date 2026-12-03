@@ -23,7 +23,7 @@ combined pipeline must do so under GPL-3.0. The full GPL-3.0 text is in
 | Model | Used for | Licence / terms |
 |---|---|---|
 | CheMeleon (`04_FM_CPS/chemeleon_mp.pt`, tracked with Git LFS) | CheMeleon embeddings | MIT |
-| MolCLR (`04_FM_CPS/MolCLR`: pretrained GIN checkpoint and model code, tracked with Git LFS) | MolCLR embeddings | MIT, Copyright (c) 2021 Yuyang Wang (`04_FM_CPS/MolCLR/LICENSE`) |
+| MolCLR (`04_FM_CPS/MolCLR`: pretrained GIN checkpoint `ckpt/pretrained_gin/checkpoints/model.pth`, tracked with Git LFS, and the GIN model code `models/ginet_molclr.py`) | MolCLR embeddings | MIT, Copyright (c) 2021 Yuyang Wang (`04_FM_CPS/MolCLR/LICENSE`) |
 | MACE-OFF23 large (not redistributed; downloaded by `mace-torch` at run time) | MACE-OFF embeddings | Academic Software License (ASL): academic, non-commercial use only. https://github.com/gabor1/ASL. Code (`mace-torch`) is MIT |
 
 ## Code
