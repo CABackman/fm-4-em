@@ -3,6 +3,13 @@
 - rdkit_descriptors       all RDKit 2D descriptors (Descriptors.CalcMolDescriptors).
                           Columns that are non-finite or constant for any molecule
                           of a dataset are removed (recorded in provenance.json).
+                          Heavy-tailed columns are log-transformed: any non-negative
+                          column whose max exceeds LOG_RANGE_RATIO x (median + 1)
+                          becomes log1p(x). The rule uses only the descriptor values
+                          (no targets, no splits); in practice it selects Ipc, whose
+                          raw values reach ~1e15 and otherwise dominate linear heads
+                          on held-out clusters. It was added after the first grid run
+                          showed that failure; see the ESI for the raw-descriptor results.
 - maceoff_large_randinit  MACE-OFF23 large with its learned weights destroyed: every
                           weight tensor is resampled from a normal distribution with
                           that tensor's own mean and SD (seed 0), which keeps the
@@ -19,6 +26,7 @@ If a representation fails for any molecule, the script stops with an error.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -39,7 +47,10 @@ DATASETS = {
 }
 
 
-def rdkit_descriptors(smiles: list[str]) -> tuple[np.ndarray, list[str], list[str]]:
+LOG_RANGE_RATIO = 1e4
+
+
+def rdkit_descriptors(smiles: list[str]) -> tuple[np.ndarray, list[str], list[str], list[str]]:
     from rdkit import Chem
     from rdkit.Chem import Descriptors
 
@@ -49,7 +60,11 @@ def rdkit_descriptors(smiles: list[str]) -> tuple[np.ndarray, list[str], list[st
     varying = df.nunique().to_numpy() > 1
     keep = finite & varying
     removed = [c for c, k in zip(df.columns, keep) if not k]
-    return df.loc[:, keep].to_numpy(), list(df.columns[keep]), removed
+    df = df.loc[:, keep]
+    heavy = (df.min() >= 0) & (df.max() > LOG_RANGE_RATIO * (df.median() + 1))
+    logged = list(df.columns[heavy])
+    df[logged] = np.log1p(df[logged])
+    return df.to_numpy(), list(df.columns), removed, logged
 
 
 def randomise_weights(model, seed: int = 0) -> None:
@@ -95,11 +110,21 @@ def main() -> None:
         smiles = pd.read_csv(REPO_ROOT / csv)["SMILES"].tolist()
         emb_dir = REPO_ROOT / emb_dir
         info = {"dataset_csv": csv, "n_molecules": len(smiles)}
+        old = emb_dir / "baselines" / "provenance.json"
+        if a.only and old.exists():  # keep the other representation's record
+            other = "maceoff_large_randinit" if a.only == "rdkit" else "rdkit_descriptors"
+            prev = json.loads(old.read_text()).get("extra", {})
+            if other in prev:
+                info[other] = prev[other]
         if a.only in (None, "rdkit"):
-            X, cols, removed = rdkit_descriptors(smiles)
+            X, cols, removed, logged = rdkit_descriptors(smiles)
             np.save(emb_dir / "rdkit_descriptors_embeddings.npy", X)
-            info["rdkit_descriptors"] = {"n_columns": len(cols), "removed_columns": removed}
-            print(f"{ds}: rdkit_descriptors {X.shape} (removed {len(removed)} columns)")
+            info["rdkit_descriptors"] = {"n_columns": len(cols), "columns": cols,
+                                         "removed_columns": removed,
+                                         "log1p_columns": logged,
+                                         "log_range_ratio": LOG_RANGE_RATIO}
+            print(f"{ds}: rdkit_descriptors {X.shape} (removed {len(removed)} columns, "
+                  f"log1p {logged})")
         if a.only in (None, "mace"):
             X = mace_randinit(smiles)
             np.save(emb_dir / "maceoff_large_randinit_embeddings.npy", X)
