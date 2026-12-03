@@ -42,6 +42,10 @@ conda run -n fm4em-cpu python env/verify_env.py
 - `06_NOTEBOOKS/`: preprocessing, embedding, and results notebooks
 - `07_OUTPUTS/`: model outputs and evaluation results (not tracked on git)
 
+## Licence
+
+Code written for this repository is MIT (`LICENSE`). `modules/HQ_featureextractor.py` is GPL-3.0 (`LICENSES/GPL-3.0.txt`). MACE-OFF weights are not redistributed here; they are downloaded at run time and are under the Academic Software License (non-commercial use only). Third-party data, models and code are listed in `THIRD_PARTY_LICENSES.md`.
+
 ## Paper Abstract & Link
 **DOI**:
 

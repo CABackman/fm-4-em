@@ -7,6 +7,10 @@ Created on Tue Jul 16 10:55:11 2024
 Adapted from codes by Jack M. Hemingway (University of Edinburgh, In-person communication) 
 and J. Rein et al. (ref: doi.org/10.1002/anie.202218213)
 
+Licence: GPL-3.0, as in Quayle's ML_for_impact_sensitivity_prediction
+repository (https://doi.org/10.5281/zenodo.17157808). See LICENSES/GPL-3.0.txt.
+This file is not covered by the MIT licence of the rest of this repository.
+
 """
 ### script to extract molecular descriptors from sheet containing SMILES ###
 
