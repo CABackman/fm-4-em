@@ -10,12 +10,11 @@ from rdkit.Chem.rdchem import BondType as BT
 from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 
-from pathlib import Path
-import sys
-
-ROOT = Path(__file__).resolve().parents[2]       # .../01_FOUNDATION_MODELS
-molclr_root = ROOT / "01_FOUNDATION_MODELS/04_FM_CPS"                    # .../01_FOUNDATION_MODELS/04_FM_CPS
-sys.path.insert(0, str(molclr_root))
+# Paths are relative to the repository root, so this works from any clone.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+FM_CPS = REPO_ROOT / "04_FM_CPS"
+DEFAULT_CKPT_PATH = FM_CPS / "MolCLR/ckpt/pretrained_gin/checkpoints/model.pth"
+sys.path.insert(0, str(FM_CPS))
 from MolCLR.models.ginet_molclr import GINet
 
 
@@ -179,8 +178,9 @@ def build_molclr_dataloader(
 def mol_clr_embed(smiles: Iterable[str], ckpt_path: str | None = None) -> torch.Tensor:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     
-    ckpt_path = Path(ckpt_path)
-    ckpt_path = ROOT / "01_FOUNDATION_MODELS" / ckpt_path
+    ckpt_path = Path(ckpt_path) if ckpt_path else DEFAULT_CKPT_PATH
+    if not ckpt_path.is_absolute():
+        ckpt_path = REPO_ROOT / ckpt_path
     print("ckpt path:", ckpt_path)
 
     if not ckpt_path.exists():
