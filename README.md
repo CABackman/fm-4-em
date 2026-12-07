@@ -89,7 +89,7 @@ Code written for this repository is MIT (`LICENSE`). `modules/HQ_featureextracto
 Code and data archive: Zenodo, DOI to be added.
 
 ## Paper Abstract & Link
-**DOI**:
+**DOI**: https://doi.org/10.5281/zenodo.24934909
 
 
 **Abstract**:
