@@ -20,3 +20,4 @@ tmp/
 *.npz
 07_OUTPUTS/
 04_FM_CPS/
+07_OUTPUTS_rdkit_raw
